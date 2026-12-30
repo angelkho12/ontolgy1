@@ -1,0 +1,23 @@
+범용 LLM 생태계 온톨로지 — Neo4j 적재용 시트,
+⚠️ 현재 들어 있는 기업·제품·자원은 모두 가상 예시입니다.,"실제 기업으로 바꿀 때는 기업 공식 문서, API 요금·이용약관 페이지, 공시·보도자료 등을 근거 열에 적고 확인일도 함께 기록하세요. ChatGPT 등 AI 답변은 출처가 될 수 없습니다. 기준 시점: 2026년 12월(시장 변화가 빠르므로 고정)"
+,
+시트 구성 (파일럿 5개 클래스),
+Company,기업. 한 번만 등록하고 모델 공급사·제품 운영사 같은 역할은 관계의 role 속성으로 구분
+Product,"제품(대화형 비서, 코딩 도구 등)"
+Resource,자원(모델·API·연산 인프라·하드웨어). 모델은 자원의 하위 유형
+Capability,"기능(코드 생성, 문서 검색 등)"
+CustomerProblem,"고객 문제. 고객군은 속성으로 두고, 이해관계자·시장 클래스는 다음 단계로 미룸"
+edge_all,모든 관계. A·D·E·H·I열만 입력하면 회색 칸과 cypher는 자동 생성. 근거는 관계 속성 evidence로 함께 적재
+,
+관계,
+OFFERS / CONTROLS,"Company → Product / Company → Resource (role: 맡은 역할, sets: 가격·접근 조건 등 정할 수 있는 것)"
+USES_RESOURCE / ENABLES,Product → Resource / Resource → Capability
+GIVES_ACCESS_TO / RUNS_ON,API → 모델 / 모델 → 연산 → 하드웨어 (의존 사슬)
+PROVIDES / SOLVES,Product → Capability / Capability → CustomerProblem
+SUBSTITUTES / COMPLEMENTS,Product ↔ Product (task: 어떤 업무에서 성립하는지). Resource → Resource 대체는 switch_cost 기록
+DEPENDS_ON,"Company → Company (factor: 인프라와 기술 / 데이터와 표준 / 유통과 생태계 / 전환 비용, level: 0~3)"
+,
+의존도 level 판정 기준,0 = 의존 없음 / 1 = 다른 공급사·고객으로 쉽게 대체 / 2 = 대체 가능하나 개발·평가 비용이 큼 / 3 = 중단되면 핵심 기능이 멈추고 대체에 수개월 이상. 근거가 부족하면 level을 비우고 근거 열에 '미확인'
+입력 규칙,"ID는 CO·PR·R·CA·CP + 숫자, 중복 금지. 작은따옴표(')는 속성 열 밖에서는 쓰지 않기"
+적재 순서,① 노드 시트 5개의 cypher 열 복사 → Neo4j Browser에서 실행  ② edge_all의 cypher 열 복사 → 실행  ③ Cypher_질의 실행
+분량,"예시: 노드 18개(기업 4, 제품 3, 자원 5, 기능 4, 고객문제 2) / 관계 37개. 목표: 노드 40~55개"
